@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Разбор компании · NWO</title>
+<meta name="description" content="Восемь вопросов. Покажем, что в вашей компании надо систематизировать, а что автоматизировать. И дадим бланк, чтобы прописать задачи точно.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Что в вашей компании систематизировать, а что автоматизировать">
+<meta property="og:description" content="Восемь вопросов, полторы минуты. Разбор ситуации плюс бланк с двадцатью точечными вопросами.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF4D00'/%3E%3Ctext x='16' y='22' font-family='Arial Black,sans-serif' font-size='15' font-weight='900' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   NWO · разбор компании
+   Язык: измерительный прибор. Светлое поле пока меряем,
+   тёмная панель когда прибор выдал показание.
+   Оранжевый — только указатель. Зелёный — только действие.
+   ============================================================ */
+:root{
+  --field:#EFEFED;      /* поле прибора */
+  --field-2:#E4E4E0;    /* насечки, границы */
+  --ink:#1A1A18;        /* основной текст */
+  --ink-2:#6E6E68;      /* подписи */
+  --ghost:#C6C6C0;      /* неактивные деления шкалы */
+  --panel:#131313;      /* панель показания */
+  --panel-2:#1F1F1E;    /* тени лепестков */
+  --panel-tx:#EDEBE6;   /* текст на панели */
+  --needle:#FF4D00;     /* указатель */
+  --signal:#25D366;     /* действие */
+  --wrap:920px;
+  --rail:132px;
+  --step:cubic-bezier(.16,.84,.28,1.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+  background:var(--field); color:var(--ink);
+  font-size:17px; line-height:1.48; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button,a{font-family:inherit}
+:focus-visible{outline:2px solid var(--needle);outline-offset:3px}
+
+.shell{max-width:var(--wrap);margin:0 auto;padding:34px 20px 72px}
+.stage{display:flex;gap:22px;align-items:flex-start}
+.rail{flex:0 0 62px;position:sticky;top:22px;align-self:flex-start}
+body.at-result .rail{flex-basis:132px;position:sticky;top:24px}
+.rail svg{display:block;width:100%;height:auto;overflow:visible}
+.rail-cta{display:none;font-size:13px;line-height:1.4;color:var(--ink-soft);
+  text-decoration:none;border-top:1px solid var(--field-2);padding-top:10px;margin-top:6px;
+  transition:color .15s}
+.rail-cta:hover{color:var(--ink)}
+body.at-result .rail-cta{display:block}
+.col{flex:1 1 auto;min-width:0;padding-top:4px}
+
+/* ---------- шкала ---------- */
+.tick-ring{transition:transform .42s var(--step)}
+.tick-arc{fill:none;stroke:#DCDCD7;stroke-width:1}
+.tick-n{font-weight:800;letter-spacing:-.03em;fill:var(--ghost);
+        transition:fill .3s ease,opacity .3s ease,font-size .3s ease}
+.tick-n.is-now{fill:var(--ink)}
+.tick-dot{stroke:var(--needle)}
+.rail-cap{font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+          fill:var(--ink-2);font-weight:700;display:none}
+
+
+/* ---------- текст ---------- */
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+         font-weight:800;color:var(--ink-2);margin-bottom:18px}
+.eyebrow b{color:var(--needle);font-weight:800}
+h1{font-size:clamp(30px,6.4vw,52px);line-height:1.03;letter-spacing:-.035em;
+   font-weight:800;margin-bottom:18px;-webkit-hyphens:auto;hyphens:auto}
+h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
+   font-weight:800;margin-bottom:10px;-webkit-hyphens:auto;hyphens:auto}
+.lead{color:var(--ink-2);margin-bottom:22px;max-width:34em}
+.hint{color:var(--ink-2);font-size:14px;margin-bottom:16px}
+.promise{list-style:none;margin:0 0 28px;border-top:1px solid var(--field-2)}
+.promise li{border-bottom:1px solid var(--field-2);padding:12px 0 12px 40px;position:relative;
+            color:var(--ink);font-size:15px}
+.promise li em{position:absolute;left:0;top:12px;font-style:normal;font-weight:800;
+               font-size:12px;color:var(--needle);letter-spacing:.06em}
+
+/* ---------- выбор ---------- */
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+     background:transparent;border:1px solid var(--field-2);border-radius:2px;
+     padding:15px 16px;font:inherit;font-size:16px;color:inherit;cursor:pointer;
+     transition:border-color .16s,background .16s,transform .08s}
+.opt:hover{border-color:var(--ink);background:#E8E8E4}
+.opt:active{transform:translateX(2px)}
+.opt.sel{border-color:var(--ink);background:var(--ink);color:var(--field)}
+.opt .mark{flex:0 0 11px;height:11px;border:1px solid var(--ghost);border-radius:50%;
+           transition:.16s}
+.opt.sel .mark{background:var(--needle);border-color:var(--needle);box-shadow:0 0 0 3px rgba(255,77,0,.22)}
+
+.act{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;
+     background:var(--ink);color:var(--field);border:1px solid var(--ink);border-radius:2px;
+     padding:17px 22px;font:inherit;font-weight:800;font-size:16px;letter-spacing:-.01em;
+     cursor:pointer;text-decoration:none;transition:background .16s,color .16s,transform .08s}
+.act:hover{background:#000}
+.act:active{transform:translateY(1px)}
+.act[disabled]{background:transparent;color:var(--ghost);border-color:var(--field-2);cursor:default}
+.act.quiet{background:transparent;color:var(--ink);border-color:var(--field-2);font-weight:700}
+.act.quiet:hover{border-color:var(--ink);background:transparent}
+.back{background:none;border:none;font:inherit;color:var(--ink-2);font-size:14px;
+      cursor:pointer;padding:14px 0 0;letter-spacing:.01em}
+.back:hover{color:var(--ink)}
+
+/* ============ ПАНЕЛЬ ПОКАЗАНИЯ ============ */
+.readout{background:var(--panel);color:var(--panel-tx);border-radius:3px;
+         padding:40px 38px 42px;margin-bottom:14px}
+.readout .eyebrow{color:#6E6E68;margin-bottom:30px;letter-spacing:.2em;font-weight:700}
+
+.is-potential .snd{margin-top:2px}
+.timer{margin-top:24px;padding-top:18px;border-top:1px solid #2A2A28}
+.t-mark{stroke:var(--needle);stroke-width:2.5}
+.snd{background:none;border:1px solid #33332F;border-radius:2px;color:#7C7C75;display:inline-block;
+     font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;
+     padding:6px 10px;margin-top:10px;cursor:pointer;transition:.15s}
+.snd:hover{border-color:#55554F;color:#B6B6AE}
+.snd[aria-pressed="true"]{border-color:var(--needle);color:var(--needle)}
+/* отсчёт стоит на белом поле, как и номера шагов.
+   Цвет один на все слоты, иерархию держит прозрачность: переключать цвет классом нельзя —
+   он перескакивает на соседний слот каждую секунду и цифра висит в полупереходе. */
+.cd-n{font-weight:200;letter-spacing:.01em;fill:var(--ink);
+      font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.is-over .cd-n{fill:var(--ghost)}
+.hold{font-size:14px;color:#8B8B84;line-height:1.45}
+.hold b{color:var(--panel-tx);font-weight:700}
+
+
+.legend{width:100%;margin-top:26px;border-top:1px solid #2A2A28}
+.lg-bar{flex:0 0 130px;height:3px;background:#2A2A28;position:relative;border-radius:2px}
+.lg-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--panel-tx);border-radius:2px}
+.lg-bar b{position:absolute;top:0;bottom:0;background:var(--signal);border-radius:2px;
+          opacity:0;transition:opacity .45s ease}
+.is-potential .lg-bar b{opacity:1}
+.lg{display:flex;align-items:baseline;gap:10px;padding:12px 0;border-bottom:1px solid #2A2A28;
+    font-size:15px}
+.lg .nm{flex:1 1 auto;color:#B6B6AE}
+.lg .vl{font-weight:800;font-size:15px;color:var(--panel-tx);min-width:22px;text-align:right}
+.lg .dt{font-weight:800;font-size:13px;color:var(--signal);min-width:34px;text-align:right;
+        opacity:0;transition:opacity .4s ease}
+.is-potential .lg .dt{opacity:1}
+.chart-note{font-size:13px;color:#7C7C75;margin-top:18px;line-height:1.55;max-width:38em}
+
+.diag-h{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7C7C75;
+        font-weight:700;margin:34px 0 14px}
+.diag-h:first-of-type{margin-top:4px}
+.readout p{font-size:18px;line-height:1.55;margin-bottom:10px;max-width:36em}
+.readout p:last-child{margin-bottom:0}
+.readout p.soft{color:#8B8B84;font-size:15px;margin-top:14px}
+
+.gobtn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;
+       background:var(--signal);color:#08130B;border:none;border-radius:3px;
+       padding:20px 22px;font:inherit;font-weight:800;font-size:17px;letter-spacing:-.01em;
+       cursor:pointer;text-decoration:none;margin-top:26px;
+       transition:filter .16s,transform .08s}
+.gobtn:hover{filter:brightness(1.07)}
+.gobtn:active{transform:translateY(1px)}
+.gobtn svg{flex:0 0 21px}
+.gohint{text-align:center;font-size:13px;color:#7C7C75;margin-top:12px}
+
+/* ---------- карточки ---------- */
+.card{border:1px solid var(--field-2);border-radius:2px;padding:22px;margin-bottom:12px}
+.card h3{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);
+         font-weight:800;margin-bottom:14px}
+.card p{margin-bottom:10px}
+.card p:last-child{margin-bottom:0}
+.pair{border-top:1px solid var(--field-2);margin-top:14px;padding-top:14px}
+.pair b{display:block;margin-bottom:3px}
+.pair span{color:var(--ink-2);font-size:15px}
+.rule{border-left:2px solid var(--needle);padding-left:14px;font-size:15px;color:var(--ink-2);margin-top:16px}
+.rule b{color:var(--ink)}
+
+/* Модификаторы карточек стоят ПОСЛЕ базового .card: у него шорткат
+   border:1px solid var(--field-2) той же специфичности, и стой они выше —
+   он затирал бы цветные рамки целиком. Так и было: ни оранжевой у бланка,
+   ни зелёной у встречи на странице не появлялось. */
+.card-gift{border-color:var(--needle);position:relative;padding-top:26px}
+.tag{position:absolute;top:-9px;left:20px;background:var(--needle);color:#fff;
+     font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+     padding:4px 9px;border-radius:2px}
+
+/* Встреча — главный приз страницы, поэтому «бесплатно» подано как ценник:
+   зелёная метка на границе (тот же приём, что у бланка, но зелёный — в этой системе
+   он значит «действие и выгода»), под заголовком строка фактов
+   «сколько стоит · сколько длится · что нужно от вас»: ровно те три вопроса,
+   которые возникают у собственника при слове «бесплатно».
+   Рубрика «следующий шаг» намеренно остаётся серой: зелёного тут уже трое —
+   рамка, метка и кнопка, четвёртый превратил бы акцент в пестроту. */
+.card-meet{border-color:var(--signal);border-width:1.5px;position:relative;padding-top:26px}
+.tag-go{background:var(--signal);color:#08130B}
+.meet-facts{display:flex;margin:16px 0 18px;
+            border-top:1px solid var(--field-2);border-bottom:1px solid var(--field-2)}
+.meet-facts div{flex:1 1 0;padding:13px 16px 13px 0}
+.meet-facts div+div{border-left:1px solid var(--field-2);padding-left:16px}
+.meet-facts b{display:block;font-size:21px;letter-spacing:-.025em;line-height:1.1;margin-bottom:3px}
+.meet-facts .fr b{color:var(--signal)}
+.meet-facts span{display:block;font-size:13px;color:var(--ink-2);line-height:1.35}
+.meet-hold{border-left:2px solid var(--signal);padding-left:14px;font-size:15px;
+           color:var(--ink-2);margin-top:18px}
+.meet-hold b{color:var(--ink);font-weight:800}
+.gobtn.on-light{margin-top:20px}
+.foot{font-size:12px;color:var(--ink-2);margin-top:26px;line-height:1.5;text-align:center}
+
+/* ---------- бланк ---------- */
+#blank{display:none}
+.bl-head{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+.bl-head h1{font-size:26px;margin-bottom:6px}
+.bl-head .sub{color:var(--ink-2);font-size:14px}
+.bl-how{border:1px solid var(--field-2);border-left:2px solid var(--needle);
+        padding:16px 18px;margin-bottom:22px;font-size:15px}
+.bl-how b{display:block;margin-bottom:6px}
+.bl-part{margin-bottom:24px}
+.bl-part>h2{font-size:20px;margin-bottom:4px}
+.bl-part>.why{color:var(--ink-2);font-size:14px;margin-bottom:14px}
+.bl-grp{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;
+        color:var(--needle);margin:18px 0 8px}
+.q{border-bottom:1px solid var(--field-2);padding:10px 0 28px;font-size:15px}
+.q b{margin-right:8px;color:var(--ink-2)}
+
+.step{display:none}
+.step.on{display:block;animation:rise .34s var(--step)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media(min-width:720px){
+  .rail-cap{display:block}
+  body.at-result .rail-cap{display:none}
+  body.at-result .rail{flex-basis:168px}
+  .shell{padding:56px 28px 90px}
+  .rail{flex:0 0 var(--rail)}
+  .stage{gap:40px}
+}
+@media(max-width:719px){
+  body.at-result .stage{flex-direction:column;gap:4px}
+  body.at-result .rail{flex-basis:auto;width:100%;top:0;z-index:20;overflow:hidden;
+    background:var(--field);border-bottom:1px solid var(--field-2);padding:2px 0 6px;
+    display:flex;align-items:center;gap:14px}
+  body.at-result .rail svg{overflow:hidden;flex:0 0 152px;width:152px;height:auto}
+  body.at-result .rail-cta{flex:1 1 auto;border-top:none;padding-top:0;margin-top:0;font-size:12px}
+  .readout{padding:26px 20px 30px}
+  .card{padding:18px}
+  .meet-facts{display:block}
+  .meet-facts div{padding:11px 0;border-left:0;border-top:1px solid var(--field-2)}
+  .meet-facts div:first-child{border-top:0;padding-top:0}
+  .meet-facts div+div{padding-left:0}
+  .meet-facts b{display:inline;font-size:17px;margin:0 8px 0 0}
+  .meet-facts span{display:inline;font-size:14px}
+  .readout p{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media print{
+  @page{margin:14mm}
+  .rail,.act,.back,.gobtn,.gohint,.foot,.chart-note,.meet-hold{display:none!important}
+  body{background:#fff;font-size:12pt}
+  .shell{max-width:none;padding:0}
+  .stage{display:block}
+  body.pr-blank .step{display:none!important}
+  body.pr-blank #blank{display:block!important}
+  body.pr-diag .step{display:none!important}
+  body.pr-diag #s-result{display:block!important}
+  body.pr-diag #blank{display:none!important}
+  .readout{background:#fff;color:#000;border:1.5px solid #000;padding:18px}
+  .readout .eyebrow,.readout p.soft{color:#444}
+  .diag-h{color:#000}
+  .lg-bar{display:none}
+  .lg .nm{color:#444}.lg .vl{color:#000}.lg .dt{display:none}
+  .legend,.lg{border-color:#CCC}
+  .q{padding-bottom:30px}
+  .bl-part{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="stage">
+
+  <!-- ================= ШКАЛА ================= -->
+  <div class="rail" id="rail" aria-hidden="true">
+    <svg id="dial" viewBox="0 0 132 420" role="img">
+      <g id="shift">
+        <path class="tick-arc" id="arc"></path>
+        <g class="tick-ring" id="ring"></g>
+        <g id="tring" style="display:none"></g>
+        <line class="t-mark" id="tmark" style="display:none"></line>
+      </g>
+      <text class="rail-cap" id="cap" x="2" y="16">08 шагов</text>
+    </svg>
+    <a class="rail-cta js-wa" id="railCta" href="#" target="_blank" rel="noopener">
+      Успей забронировать бесплатную встречу →</a>
+  </div>
+
+  <div class="col">
+
+  <!-- ================= ИНТРО ================= -->
+  <section class="step on" id="s-intro">
+    <div class="eyebrow">NWO · Алматы</div>
+    <h1>Компания работает без вас или на вас?</h1>
+    <p class="lead">Восемь вопросов, полторы минуты. Соберём разбор вашей ситуации
+    и покажем, что чинить первым. Контакты не спрашиваем.</p>
+    <ul class="promise">
+      <li><em>01</em>Где компания держится на вас, а где на ручном труде</li>
+      <li><em>02</em>Порядок действий: что первым, что подождёт</li>
+      <li><em>03</em>Бланк на двадцать вопросов, чтобы прописать задачи точно</li>
+    </ul>
+    <button class="act" id="go">Начать разбор</button>
+    <p class="foot">Для собственников и руководителей. Ведём каждую компанию отдельно,
+    группы до 10 человек.</p>
+  </section>
+
+  <!-- ================= ВОПРОСЫ ================= -->
+  <section class="step" id="s-q1">
+    <div class="eyebrow">Профиль</div>
+    <h2>Чем занимается компания?</h2>
+    <div class="opts" id="o-q1"></div>
+    <button class="back" data-back="s-intro">Назад</button>
+  </section>
+
+  <section class="step" id="s-q2">
+    <div class="eyebrow">Боль</div>
+    <h2>Где болит сильнее всего?</h2>
+    <p class="hint">Можно выбрать несколько.</p>
+    <div class="opts" id="o-q2"></div>
+    <button class="act" id="n-q2" disabled>Дальше</button>
+    <button class="back" data-back="s-q1">Назад</button>
+  </section>
+
+  <section class="step" id="s-q3">
+    <div class="eyebrow">Зависимость</div>
+    <h2>Что будет с компанией, если владелец уедет на две недели без связи?</h2>
+    <p class="hint">Честно, без «ну как-нибудь справятся».</p>
+    <div class="opts" id="o-q3"></div>
+    <button class="back" data-back="s-q2">Назад</button>
+  </section>
+
+  <section class="step" id="s-q4">
+    <div class="eyebrow">Роль</div>
+    <h2>Кто вы в компании?</h2>
+    <div class="opts" id="o-q4"></div>
+    <button class="back" data-back="s-q3">Назад</button>
+  </section>
+
+  <section class="step" id="s-q5">
+    <div class="eyebrow">Масштаб</div>
+    <h2>Сколько человек в команде?</h2>
+    <p class="hint">Считайте всех, кто работает постоянно.</p>
+    <div class="opts" id="o-q5"></div>
+    <button class="back" data-back="s-q4">Назад</button>
+  </section>
+
+  <section class="step" id="s-q6">
+    <div class="eyebrow">Опыт</div>
+    <h2>На что уже тратили деньги?</h2>
+    <p class="hint">Можно выбрать несколько.</p>
+    <div class="opts" id="o-q6"></div>
+    <button class="act" id="n-q6" disabled>Дальше</button>
+    <button class="back" data-back="s-q5">Назад</button>
+  </section>
+
+  <section class="step" id="s-q7">
+    <div class="eyebrow">Вложения</div>
+    <h2>Сколько на это ушло за последний год?</h2>
+    <div class="opts" id="o-q7"></div>
+    <button class="back" data-back="s-q6">Назад</button>
+  </section>
+
+  <section class="step" id="s-q8">
+    <div class="eyebrow">Масштаб денег</div>
+    <h2>Оборот компании в месяц?</h2>
+    <p class="hint">Нужен, чтобы предлагать посильное. Точность не важна.</p>
+    <div class="opts" id="o-q8"></div>
+    <button class="back" data-back="s-q7">Назад</button>
+  </section>
+
+  <!-- ================= ПОКАЗАНИЕ ================= -->
+  <section class="step" id="s-result">
+    <div class="readout" id="readout">
+      <div class="eyebrow">Показание прибора</div>
+
+      <div class="diag-h">Ситуация</div>
+      <div id="r-sit"></div>
+      <div class="diag-h">Что это значит</div>
+      <div id="r-mean"></div>
+      <div class="diag-h">Что делать</div>
+      <div id="r-do"></div>
+
+      <div class="timer">
+        <p class="hold" id="hold">Держим слот <b>60 минут</b>. Отсчёт слева.
+        Напишите, и время закреплено за вами.</p>
+        <button class="snd" id="snd" type="button" aria-pressed="false"
+                title="Тиканье">Звук выключен</button>
+      </div>
+
+      <a class="gobtn js-wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.5-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.3 5.3 4.6 2 .8 2.7.9 3.7.8.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.3-1.3-2.9-1.3-4.5C3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20.2 12 20.2z"/></svg>
+        Записаться на бесплатную встречу
+      </a>
+      <p class="gohint" id="r-gohint">Наведите на кнопку, покажем куда это может вырасти</p>
+
+      <div class="legend" id="legend"></div>
+      <p class="chart-note">Шкала 0–10 собрана из ваших ответов. Это самооценка,
+      а не замер. Зелёным показан потенциал, а не обещание.</p>
+    </div>
+
+    <div class="card">
+      <h3>Разница, из-за которой всё путают</h3>
+      <div class="pair"><b>Систематизировать</b>
+        <span>Снять с владельца то, что не требует владельца. Компания перестаёт
+        останавливаться, когда вы вышли.</span></div>
+      <div class="pair"><b>Автоматизировать</b>
+        <span>Отдать машине повторяющееся. У команды освобождается время на то,
+        что приносит деньги.</span></div>
+      <p class="rule"><b>Порядок важен.</b> Автоматизировать хаос значит получить
+      быстрый хаос. Сначала понятно кто что делает, потом машина.</p>
+    </div>
+
+    <div class="card card-gift">
+      <div class="tag">Забираете с собой · бесплатно</div>
+      <h3>Бланк: двадцать вопросов о вашей компании</h3>
+      <p>Владелец сети из пяти локаций принёс нам такой список из двадцати пунктов.
+      Через три дня по каждому работал свой агент.</p>
+      <p>Заполните, и задачи станут видны так, что с ними можно работать.
+      Это уже половина разбора. Заполнять не обязательно. Хотите, приходите просто с задачей.</p>
+      <button class="act" id="r-blank">Скачать бланк в PDF</button>
+    </div>
+
+    <div class="card card-meet">
+      <div class="tag tag-go">Бесплатная встреча</div>
+      <h3>Следующий шаг</h3>
+      <h2>Проверьте Claude Code на своей задаче</h2>
+      <div class="meet-facts">
+        <div class="fr"><b>0 ₸</b><span>стоимость встречи</span></div>
+        <div><b>1 час</b><span>у вас в офисе или у нас</span></div>
+        <div><b>1 задача</b><span>всё, что нужно от вас</span></div>
+      </div>
+      <p>Возьмём одну реальную задачу из вашей работы, разберём её вместе и прямо
+      на встрече попробуем решить с помощью Claude Code.</p>
+      <p>Без презентаций и долгой теории. Вы увидите на своей задаче, что инструмент умеет,
+      сколько времени может сэкономить и где его можно применять в вашей работе.</p>
+      <p class="meet-hold" id="meetHold">Успейте занять: слот держим ещё
+      <b id="meetLeft">60:00</b>. Потом время придётся подбирать заново.</p>
+      <a class="gobtn on-light js-wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.5-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.3 5.3 4.6 2 .8 2.7.9 3.7.8.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.3-1.3-2.9-1.3-4.5C3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20.2 12 20.2z"/></svg>
+        Записаться на бесплатную встречу
+      </a>
+    </div>
+
+    <button class="act quiet" id="r-pdf">Сохранить разбор в PDF</button>
+    <button class="act quiet" id="r-again" style="margin-top:8px">Пройти заново</button>
+    <p class="foot">NWO · Алматы · обучение команд Claude Code,
+    систематизация и автоматизация процессов</p>
+  </section>
+
+  </div><!-- /.col -->
+</div><!-- /.stage -->
+
+<!-- ================= БЛАНК ================= -->
+<section id="blank">
+  <div class="bl-head">
+    <h1>Карта задач компании</h1>
+    <div class="sub" id="bl-sub"></div>
+  </div>
+  <div class="bl-how">
+    <b>Как заполнять</b>
+    Пишите конкретно, как есть. Не «плохо с продажами», а «менеджер отвечает клиенту через
+    сорок минут». Чем точнее формулировка, тем быстрее видно, что с этим делать.
+    По каждому пункту отвечайте тремя строчками: что происходит сейчас · сколько времени
+    занимает · кто это делает.
+  </div>
+  <div class="bl-part">
+    <h2>Часть 1. Что замкнуто на вас</h2>
+    <div class="why">Это про систематизацию: снять с владельца то, что не требует владельца.</div>
+    <div class="q"><b>01</b>Какие решения команда не принимает без вас? Назовите три последних.</div>
+    <div class="q"><b>02</b>Что вы делаете каждый день, хотя это мог бы делать сотрудник?</div>
+    <div class="q"><b>03</b>Куда ушло ваше время в прошлый понедельник? Распишите по часам.</div>
+    <div class="q"><b>04</b>Что развалится, если вы уедете на две недели?</div>
+    <div class="q"><b>05</b>Какие вопросы вам задают чаще всего? Почему ответ до сих пор не записан?</div>
+    <div class="q"><b>06</b>Что знаете только вы и никто больше в компании?</div>
+  </div>
+  <div class="bl-part">
+    <h2>Часть 2. Что команда делает руками</h2>
+    <div class="why">Это про автоматизацию: отдать машине повторяющееся.</div>
+    <div class="bl-grp">Продажи</div>
+    <div class="q"><b>07</b>Сколько проходит от заявки до первого ответа клиенту?</div>
+    <div class="q"><b>08</b>На каком шаге отваливается больше всего клиентов?</div>
+    <div class="q"><b>09</b>Что менеджер пишет клиентам почти одинаково каждый раз?</div>
+    <div class="bl-grp">Маркетинг</div>
+    <div class="q"><b>10</b>Откуда пришли последние десять клиентов? Не знаете, так и напишите.</div>
+    <div class="q"><b>11</b>Сколько времени уходит на один пост или креатив и кто его делает?</div>
+    <div class="q"><b>12</b>Что происходит, когда нужен новый креатив: делаете сами, отдаёте подрядчику, никак?</div>
+    <div class="bl-grp">Документы и отчётность</div>
+    <div class="q"><b>13</b>Сколько времени занимает один договор от запроса до подписи?</div>
+    <div class="q"><b>14</b>Какие отчёты собираются вручную и как часто?</div>
+    <div class="q"><b>15</b>Что сверяется глазами между таблицами, системами или выгрузками?</div>
+    <div class="bl-grp">Люди</div>
+    <div class="q"><b>16</b>Сколько входит новый сотрудник и кто его ведёт?</div>
+    <div class="q"><b>17</b>Как вы понимаете, что работа сделана хорошо? Где это записано?</div>
+    <div class="q"><b>18</b>Какие инструкции существуют только в голове?</div>
+    <div class="bl-grp">Деньги</div>
+    <div class="q"><b>19</b>Какого числа вы узнаёте цифры за прошлый месяц?</div>
+    <div class="q"><b>20</b>Что считается в Excel руками каждый месяц?</div>
+  </div>
+  <div class="bl-how">
+    <b>Что дальше</b>
+    Принесите заполненный бланк на встречу. Разберём его при вас и покажем,
+    что закрывается первым, что вторым, а что трогать не стоит.
+    NWO · Алматы · +7 775 023 32 32
+  </div>
+</section>
+
+</div><!-- /.shell -->
+
+<script>
+(function(){
+"use strict";
+var SVGNS = "http://www.w3.org/2000/svg";
+
+/* ================= кому уходит лид =================
+   Заявки обрабатывают сами фаундеры, поэтому номер WhatsApp выбирается случайно
+   из трёх. Выбор делается ОДИН раз на человека и запоминается в localStorage.
+   Почему не на каждый клик: ссылок в WhatsApp на странице три (рельс, кнопка под
+   разбором, кнопка во «Следующем шаге»). Тянись номер заново при каждом нажатии —
+   один лид написал бы двум разным фаундерам, и оба вели бы его параллельно.
+   Плюс вернувшийся через день попадает к тому, кто уже знает его контекст.
+   ⚠️ Это равные шансы, а не поровну. Строгой очереди «Ади → Ануар → Рауан» тут
+   быть не может: страница статическая, браузер лида не знает, кому ушёл предыдущий.
+   На первых десятках заявок перекос в одного из троих — нормальное поведение,
+   выравнивается на объёме. Нужна ровная очередь — нужен сервер или ссылка-роутер. */
+var TEAM = [
+  {id:"adi",   name:"Ади",   wa:"77029806724"},
+  {id:"anuar", name:"Ануар", wa:"77012771517"},
+  {id:"rauan", name:"Рауан", wa:"77781077456"}
+];
+var OWNER_KEY = "nwo_owner";
+var owner = (function(){
+  var saved=null;
+  try{ saved=localStorage.getItem(OWNER_KEY); }catch(e){}
+  for(var i=0;i<TEAM.length;i++) if(TEAM[i].id===saved) return TEAM[i];
+  var pick=TEAM[Math.floor(Math.random()*TEAM.length)];
+  try{ localStorage.setItem(OWNER_KEY,pick.id); }catch(e){}   // приватный режим — просто не запомнит
+  return pick;
+})();
+
+/* ================= данные ================= */
+var Q = {
+ q1:[ {t:"Торговля, дистрибуция",v:"trade",n:"Торговая компания"},
+      {t:"Услуги для бизнеса",v:"b2b",n:"Компания услуг для бизнеса"},
+      {t:"Услуги для людей: клиника, салон, обучение",v:"b2c",n:"Компания услуг для людей"},
+      {t:"Производство",v:"prod",n:"Производство"},
+      {t:"Строительство, недвижимость",v:"build",n:"Строительная компания"},
+      {t:"IT, digital, агентство",v:"it",n:"Digital-компания"},
+      {t:"Другое",v:"other",n:"Компания"} ],
+ q2:[ {t:"Маркетинг: лидов мало или они дорогие",v:"mkt",n:"маркетинг не приносит лидов"},
+      {t:"Продажи: заявки есть, а сделок мало",v:"sales",n:"заявки не доходят до сделок"},
+      {t:"Рутина: люди руками делают повторяющееся",v:"routine",n:"команда занята рутиной"},
+      {t:"Команда: не тянут без ручного контроля",v:"team",n:"команда не работает без контроля"},
+      {t:"Документы и отчёты отнимают время",v:"docs",n:"документы и отчёты съедают время"},
+      {t:"Финансы: не вижу цифры вовремя",v:"fin",n:"цифры приходят с опозданием"},
+      {t:"Всё замкнуто на мне",v:"owner",n:"всё замкнуто на вас"} ],
+ q3:[ {t:"Всё встанет",v:"stop",w:3,n:"всё встанет"},
+      {t:"Работа пойдёт, но решения зависнут",v:"wait",w:2,n:"решения зависнут"},
+      {t:"Команда справится, разберём накопившееся потом",v:"ok",w:1,n:"команда справится"},
+      {t:"Никто не заметит, всё работает без него",v:"free",w:0,n:"никто не заметит"} ],
+ q4:[ {t:"Владелец или совладелец",v:"owner"},
+      {t:"Директор, наёмный руководитель",v:"ceo"},
+      {t:"Руководитель отдела",v:"head"},
+      {t:"Сотрудник",v:"staff"} ],
+ q5:[ {t:"Я один или со мной 1–2 человека",v:"solo",n:"1–3 человека"},
+      {t:"3–10 человек",v:"small",n:"3–10 человек"},
+      {t:"11–30 человек",v:"mid",n:"11–30 человек"},
+      {t:"Больше 30 человек",v:"big",n:"больше 30 человек"} ],
+ q6:[ {t:"Подрядчики по маркетингу, таргет",v:"mkt",n:"маркетинг"},
+      {t:"Сайт, лендинг, дизайн",v:"site",n:"сайт"},
+      {t:"CRM, автоматизация, интеграции",v:"crm",n:"CRM и автоматизацию"},
+      {t:"Обучение ИИ, курсы для команды",v:"ai",n:"обучение ИИ"},
+      {t:"Ничего из этого не покупали",v:"none",n:"ничего"} ],
+ q7:[ {t:"Не тратили",v:"0",n:"не тратили"},
+      {t:"До 500 тысяч ₸",v:"500k",n:"до 500 тысяч"},
+      {t:"500 тысяч – 2 млн ₸",v:"2m",n:"от 500 тысяч до 2 миллионов"},
+      {t:"2–10 млн ₸",v:"10m",n:"от 2 до 10 миллионов"},
+      {t:"Больше 10 млн ₸",v:"10m+",n:"больше 10 миллионов"} ],
+ q8:[ {t:"До 3 млн ₸",v:"3m"},
+      {t:"3–10 млн ₸",v:"10m"},
+      {t:"10–30 млн ₸",v:"30m"},
+      {t:"Больше 30 млн ₸",v:"30m+"},
+      {t:"Не хочу отвечать",v:"skip"} ]
+};
+var MULTI={q2:1,q6:1};
+var A={q1:null,q2:[],q3:null,q4:null,q5:null,q6:[],q7:null,q8:null};
+var STEPS=["s-intro","s-q1","s-q2","s-q3","s-q4","s-q5","s-q6","s-q7","s-q8","s-result"];
+var cur=0;
+
+function opt(k,v){for(var i=0;i<Q[k].length;i++) if(Q[k][i].v===v) return Q[k][i]; return null;}
+function has(k,v){return A[k].indexOf(v)>-1;}
+
+/* ================= трекинг ================= */
+function track(n,p){try{
+  window.dataLayer=window.dataLayer||[];
+  window.dataLayer.push(Object.assign({event:n},p||{}));
+  if(typeof window.fbq==="function") window.fbq("trackCustom",n,p||{});
+}catch(e){}}
+function utm(){var p=new URLSearchParams(location.search);return{
+  source:p.get("utm_source")||"",medium:p.get("utm_medium")||"",
+  campaign:p.get("utm_campaign")||"",content:p.get("utm_content")||""};}
+
+/* ================= шкала ================= */
+var CX=-236, CY=210, R=300, SPAN=17;      // центр шкалы за левым краем
+(function buildDial(){
+  var arc=document.getElementById("arc"), ring=document.getElementById("ring");
+  arc.setAttribute("d","M "+(CX+R*Math.cos(-1.05))+" "+(CY+R*Math.sin(-1.05))+
+                   " A "+R+" "+R+" 0 0 1 "+(CX+R*Math.cos(1.05))+" "+(CY+R*Math.sin(1.05)));
+  for(var i=1;i<=8;i++){
+    var a=(i-1)*SPAN;
+    var t=document.createElementNS(SVGNS,"text");
+    t.setAttribute("class","tick-n"); t.setAttribute("id","tn"+i);
+    t.setAttribute("x",CX+R); t.setAttribute("y",CY);
+    t.setAttribute("dominant-baseline","central");
+    t.setAttribute("transform","rotate("+a+" "+CX+" "+CY+")");
+    t.textContent = (i<10?"0":"")+i;
+    ring.appendChild(t);
+  }
+  var dot=document.createElementNS(SVGNS,"line");
+  dot.setAttribute("class","tick-dot"); dot.setAttribute("id","dot");
+  dot.setAttribute("stroke","#FF4D00"); dot.setAttribute("stroke-width","2");
+  dot.setAttribute("x1",CX+R-16); dot.setAttribute("x2",CX+R-4);
+  dot.setAttribute("y1",CY);      dot.setAttribute("y2",CY);
+  document.getElementById("shift").appendChild(dot);
+})();
+function dial(qIndex){                    // 0 = интро, 1..8 = вопрос, 9 = результат
+  var ring=document.getElementById("ring");
+  var n=Math.min(Math.max(qIndex,1),8);
+  ring.style.transform="rotate("+(-(n-1)*SPAN)+"deg)";
+  ring.style.transformOrigin=CX+"px "+CY+"px";
+  for(var i=1;i<=8;i++){
+    var el=document.getElementById("tn"+i), d=Math.abs(i-n);
+    el.classList.toggle("is-now", i===n && qIndex>0 && qIndex<9);
+    el.setAttribute("font-size", d===0?58:(d===1?32:24));
+    el.style.opacity = d===0?1:(d===1?.5:(d===2?.26:0));
+  }
+  var cap=document.getElementById("cap");
+  var isEnd = qIndex>8;
+  var isEnd=qIndex>8;
+  document.getElementById("ring").style.display  = isEnd ? "none" : "";
+  document.getElementById("tring").style.display = isEnd ? "" : "none";
+  document.getElementById("tmark").style.display = isEnd ? "" : "none";
+  document.getElementById("dot").style.display   = isEnd ? "none" : "";
+  var sv=document.getElementById("dial"), narrow=window.innerWidth<720;
+  sv.setAttribute("viewBox", isEnd ? (narrow ? "24 172 176 76" : "24 0 176 420")
+                                   : "0 0 132 420");
+  cap.textContent = isEnd ? "держим слот" : (qIndex===0 ? "08 шагов" : "шаг "+n+" из 8");
+}
+
+/* ================= состояние ================= */
+function save(){try{sessionStorage.setItem("nwo_quiz3",JSON.stringify({a:A,c:cur}));}catch(e){}}
+function restore(){try{
+  var d=JSON.parse(sessionStorage.getItem("nwo_quiz3")||"null");
+  if(!d||!d.a) return false;
+  var ok=true; Object.keys(A).forEach(function(k){ if(!(k in d.a)) ok=false; });
+  if(!ok) return false;
+  A=d.a; cur=(typeof d.c==="number"&&d.c>=0&&d.c<STEPS.length)?d.c:0;
+  return cur>0;
+}catch(e){return false;}}
+
+/* ================= навигация ================= */
+function show(i){
+  if(!(i>=0)) i=0;
+  if(i>STEPS.length-1) i=STEPS.length-1;
+  cur=i;
+  for(var k=0;k<STEPS.length;k++){
+    var el=document.getElementById(STEPS[k]);
+    if(el) el.classList.toggle("on",k===i);
+  }
+  dial(i);
+  document.body.classList.toggle("at-result", i===STEPS.length-1);
+  if(i===STEPS.length-1) startTicking();
+  window.scrollTo(0,0);
+  save();
+}
+function next(){
+  if(cur>=STEPS.length-1) return;
+  if(cur===STEPS.length-2) render();
+  show(cur+1);
+  if(cur>0&&cur<STEPS.length-1) track("QuizStep",{step:cur});
+}
+
+/* ================= варианты ================= */
+function mkOpt(text,round){
+  var b=document.createElement("button"); b.className="opt"; b.type="button";
+  var m=document.createElement("span"); m.className="mark";
+  if(!round) m.style.borderRadius="1px";
+  var s=document.createElement("span"); s.textContent=text;
+  b.appendChild(m); b.appendChild(s); return b;
+}
+Object.keys(Q).forEach(function(key){
+  var box=document.getElementById("o-"+key), multi=!!MULTI[key];
+  var nb=multi?document.getElementById("n-"+key):null;
+  Q[key].forEach(function(o){
+    var b=mkOpt(o.t,!multi);
+    b.addEventListener("click",function(){
+      if(multi){
+        if(o.v==="none"){ A[key]=has(key,"none")?[]:["none"]; }
+        else{
+          var i=A[key].indexOf("none"); if(i>-1) A[key].splice(i,1);
+          var j=A[key].indexOf(o.v);
+          if(j>-1) A[key].splice(j,1); else A[key].push(o.v);
+        }
+        Array.prototype.forEach.call(box.children,function(c,ci){
+          c.classList.toggle("sel",has(key,Q[key][ci].v));
+        });
+        nb.disabled=A[key].length===0; save();
+      }else{
+        A[key]=o.v;
+        Array.prototype.forEach.call(box.children,function(c){c.classList.remove("sel");});
+        b.classList.add("sel"); save();
+        setTimeout(next,190);
+      }
+    });
+    box.appendChild(b);
+  });
+  if(nb) nb.addEventListener("click",next);
+});
+
+/* ================= диагностика ================= */
+function sysScore(){var s=opt("q3",A.q3)?opt("q3",A.q3).w:0;
+  if(has("q2","owner")) s+=2; if(has("q2","team")) s+=1; return s;}
+function autoScore(){var s=0;
+  ["routine","docs","fin","sales","mkt"].forEach(function(k){if(has("q2",k))s+=1;});
+  if(A.q5==="mid"||A.q5==="big") s+=1; return s;}
+function verdict(){var sy=sysScore(),au=autoScore();
+  if(sy>=3&&au>=2) return "both-sys";
+  if(sy>=3) return "sys";
+  if(au>=2) return "auto";
+  return "light";}
+function segment(){
+  if(A.q4==="staff"||A.q4==="head") return "D";
+  if(A.q5==="big"||A.q8==="30m+") return "C";
+  if(A.q8==="3m"&&A.q7==="0") return "B";
+  return "A";}
+
+/* ================= диаграмма ================= */
+var AREAS=[
+ {id:"mkt",    nm:"Маркетинг"},
+ {id:"sales",  nm:"Продажи"},
+ {id:"routine",nm:"Ручной труд"},
+ {id:"team",   nm:"Команда"},
+ {id:"docs",   nm:"Документы"},
+ {id:"fin",    nm:"Финансы"},
+ {id:"owner",  nm:"Работа без вас"},
+ {id:"ai",     nm:"Опыт с ИИ"}
+];
+function scores(){
+  var s={};
+  AREAS.forEach(function(a){ s[a.id]= has("q2",a.id) ? 3 : 7; });
+  var w=opt("q3",A.q3)?opt("q3",A.q3).w:1;      // 3 = всё встанет … 0 = не заметят
+  s.owner = ({3:2,2:4,1:7,0:9})[w];
+  if(has("q2","owner")) s.owner=Math.max(1,s.owner-2);
+  var ai=2;
+  if(has("q6","site")) ai=Math.max(ai,3);
+  if(has("q6","mkt"))  ai=Math.max(ai,4);
+  if(has("q6","crm"))  ai=Math.max(ai,6);
+  if(has("q6","ai"))   ai=Math.max(ai,8);
+  if(has("q6","none")) ai=2;
+  s.ai=ai;
+  AREAS.forEach(function(a){ s[a.id]=Math.max(1,Math.min(10,s[a.id])); });
+  return s;
+}
+function potential(v){ return Math.min(10, Math.round(v + (10-v)*0.6)); }
+
+// лепесток: широкий снаружи, сузился к центру — как на референсе
+function wedge(cx,cy,a0,a1,r0,r1){
+  function pt(a,r){var t=(a-90)*Math.PI/180;return [cx+r*Math.cos(t), cy+r*Math.sin(t)];}
+  var mid=(a0+a1)/2, half=(a1-a0)/2, TAPER=0.34;
+  var i0=mid-half*TAPER, i1=mid+half*TAPER;
+  var p1=pt(i0,r0),p2=pt(a0,r1),p3=pt(a1,r1),p4=pt(i1,r0);
+  return "M"+p1[0].toFixed(2)+","+p1[1].toFixed(2)+
+         "L"+p2[0].toFixed(2)+","+p2[1].toFixed(2)+
+         "A"+r1+","+r1+" 0 0 1 "+p3[0].toFixed(2)+","+p3[1].toFixed(2)+
+         "L"+p4[0].toFixed(2)+","+p4[1].toFixed(2)+
+         "A"+r0+","+r0+" 0 0 0 "+p1[0].toFixed(2)+","+p1[1].toFixed(2)+"Z";
+}
+function drawPetals(){                       // теперь это список со шкалами, не диаграмма
+  var s=scores();
+  var lg=document.getElementById("legend");
+  lg.textContent="";
+  AREAS.slice().sort(function(x,y){return s[x.id]-s[y.id];}).forEach(function(a){
+    var v=s[a.id], pot=potential(v), gain=pot-v;
+    var row=document.createElement("div"); row.className="lg";
+    var n=document.createElement("span"); n.className="nm"; n.textContent=a.nm;
+    var bar=document.createElement("span"); bar.className="lg-bar";
+    var now=document.createElement("i"); now.style.width=(v*10)+"%";
+    var add=document.createElement("b"); add.style.left=(v*10)+"%"; add.style.width=(gain*10)+"%";
+    bar.appendChild(now); bar.appendChild(add);
+    var val=document.createElement("span"); val.className="vl"; val.textContent=v;
+    var d=document.createElement("span"); d.className="dt"; d.textContent=gain>0?"+"+gain:"·";
+    row.appendChild(n); row.appendChild(bar); row.appendChild(val); row.appendChild(d);
+    lg.appendChild(row);
+  });
+}
+
+/* ================= обратный отсчёт в шкале ================= */
+var HOLD_MS = 60*60*1000, HOLD_KEY = "nwo_hold_at";
+
+// ролик отсчёта: круг за левым краем, слоты переиспользуются за кадром,
+// поэтому подмена цифр никогда не видна и вращение непрерывно
+var TSPAN=16, NSLOT=7, CSLOT=3;      // отсчёт живёт на той же окружности, что и шаги
+var raf=null, lastK=null, sndOn=false, actx=null;
+
+function buildTimer(){
+  var ring=document.getElementById("tring");
+  if(!ring||ring.childNodes.length) return;
+  for(var i=0;i<NSLOT;i++){
+    var t=document.createElementNS(SVGNS,"text");
+    t.setAttribute("class","cd-n"); t.setAttribute("id","cn"+i);
+    t.setAttribute("x",CX+R); t.setAttribute("y",CY);
+    t.setAttribute("dominant-baseline","central");
+    t.setAttribute("transform","rotate("+((i-CSLOT)*TSPAN)+" "+CX+" "+CY+")");
+    ring.appendChild(t);
+  }
+  var m=document.getElementById("tmark");
+  m.setAttribute("x1",CX+R-26); m.setAttribute("x2",CX+R-11);
+  m.setAttribute("y1",CY);      m.setAttribute("y2",CY);
+}
+
+function fmt(t){ if(t<0||t>3600) return "";
+  var m=Math.floor(t/60), s2=t%60;
+  return (m<10?"0":"")+m+":"+(s2<10?"0":"")+s2; }
+
+// метки сдвигаются ровно на стыке секунды, когда кольцо возвращается на слот назад:
+// значение и положение совпадают до и после, поэтому подмена не видна
+function relabel(k){
+  var cur=3600-k;
+  for(var i=0;i<NSLOT;i++){
+    document.getElementById("cn"+i).textContent = fmt(cur + (CSLOT-i));
+  }
+}
+
+// тик: короткий щелчок, без файлов
+function click(){
+  if(!sndOn) return;
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.type="square"; o.frequency.value=1750;
+    g.gain.setValueAtTime(.045,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.03);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+.035);
+  }catch(e){}
+}
+
+function ease(f){ return f*f*(3-2*f); }   // движение занимает всю секунду: колесо не замирает
+
+function frame(){
+  var left=Math.max(0, HOLD_MS-(Date.now()-holdStart()));
+  var e=(HOLD_MS-left)/1000;
+  var k=Math.floor(e), f=e-k;
+  if(k!==lastK){
+    relabel(k); lastK=k; if(lastK!==null) click();
+    var ml=document.getElementById("meetLeft");   // зеркало отсчёта в карточке встречи
+    if(ml) ml.textContent=fmt(3600-k);            // отдельных часов нет — врать нечему
+  }
+  var pos=ease(f);                                    // 0..1 — ровно один слот за секунду
+  var ring=document.getElementById("tring");
+  if(ring) ring.setAttribute("transform","rotate("+(-pos*TSPAN)+" "+CX+" "+CY+")");
+
+  var focus=CSLOT+pos;        // всегда между слотами C и C+1 — из массива не уезжает
+  for(var i=0;i<NSLOT;i++){
+    var el=document.getElementById("cn"+i); if(!el) continue;
+    var d=Math.abs(i-focus);
+    // размеры соседей близки — иначе движение читается как масштабирование
+    el.setAttribute("font-size",(34*Math.pow(.76,Math.min(d,3))).toFixed(1));
+    el.style.opacity=(1/(1+d*d*1.5+d*0.6)).toFixed(3);
+  }
+  if(left<=0){
+    var hold=document.getElementById("hold");
+    document.body.classList.add("is-over");
+    if(hold) hold.innerHTML="Слот отпустили. Напишите, подберём другое время.";
+    var mh=document.getElementById("meetHold");
+    if(mh) mh.innerHTML="Слот отпустили. Напишите, подберём другое время. "+
+                        "Встреча всё так же <b>бесплатная</b>.";
+    raf=null; return;
+  }
+  raf=requestAnimationFrame(frame);
+}
+
+function holdStart(){                 // отсчёт начинается, когда человек дошёл до разбора
+  var t=null;
+  try{ t=parseInt(sessionStorage.getItem(HOLD_KEY)||"",10); }catch(e){}
+  if(!t||isNaN(t)){
+    t=Date.now();
+    try{ sessionStorage.setItem(HOLD_KEY,String(t)); }catch(e){}
+  }
+  return t;
+}
+function startTicking(){
+  buildTimer();
+  if(raf) return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    var e=(HOLD_MS-Math.max(0,HOLD_MS-(Date.now()-holdStart())))/1000;
+    relabel(Math.floor(e));
+    setInterval(function(){ frame(); cancelAnimationFrame(raf); raf=null; },1000);
+    return;
+  }
+  frame();          // первый кадр сразу: в фоновой вкладке rAF не идёт вовсе
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){ if(raf){cancelAnimationFrame(raf); raf=null;} }
+  else if(document.body.classList.contains("at-result")&&!raf){ raf=requestAnimationFrame(frame); }
+});
+
+/* ================= текст ================= */
+function pEl(parent,text,soft){
+  var el=document.createElement("p"); el.textContent=text;
+  if(soft) el.className="soft"; parent.appendChild(el);
+}
+function pains(){
+  return A.q2.filter(function(v){return v!=="none";})
+             .map(function(v){var o=opt("q2",v);return o?o.n:"";}).filter(Boolean);
+}
+function render(){
+  drawPetals();
+  var sit=document.getElementById("r-sit"),mean=document.getElementById("r-mean"),
+      dow=document.getElementById("r-do");
+  sit.textContent="";mean.textContent="";dow.textContent="";
+
+  var role=A.q4==="owner"?"Вы владелец.":A.q4==="ceo"?"Вы директор.":
+           A.q4==="head"?"Вы руководитель отдела.":"Вы сотрудник.";
+  var branch=opt("q1",A.q1)?opt("q1",A.q1).n:"Компания";
+  var size=opt("q5",A.q5)?opt("q5",A.q5).n:"";
+  var who=(A.q4==="owner")?"Уедете на две недели":"Уедет владелец на две недели";
+  var away=A.q3==="stop"?who+", и всё встанет.":
+           A.q3==="wait"?who+", и работа пойдёт, но решения зависнут.":
+           A.q3==="ok"?who+", и команда справится.":who+", и компания не заметит.";
+
+  pEl(sit,role+" "+branch+", "+size+".");
+  pEl(sit,away);
+  var pl=pains();
+  if(pl.length){var t=pl.slice(0,3).join(", ");
+    pEl(sit,t.charAt(0).toUpperCase()+t.slice(1)+".");}
+
+  var v=verdict();
+  if(v==="both-sys"||v==="sys"){
+    pEl(mean,"Компания держится на вас, а не на процессах.");
+    pEl(mean,"Пока вы внутри операционки, расти некому: тем, что приносит деньги, занимаетесь тоже вы.");
+  }else if(v==="auto"){
+    pEl(mean,"Процессы у вас есть, и это уже редкость.");
+    pEl(mean,"Но люди тратят рабочие часы на то, что машина делает без них.");
+  }else{
+    pEl(mean,"Острой боли по ответам не видно.");
+    pEl(mean,"Либо у вас правда порядок, либо проблемы ещё не названы вслух. Бланк ниже отвечает на это за полчаса.");
+  }
+  if(A.q7&&A.q7!=="0"){
+    pEl(mean,"На подрядчиков и инструменты ушло "+(opt("q7",A.q7)?opt("q7",A.q7).n:"")+" ₸, и вопрос всё ещё открыт.",true);
+  }
+
+  if(v==="both-sys"){
+    pEl(dow,"Сначала систематизация: снять с вас то, что не требует владельца.");
+    pEl(dow,"Потом автоматизация: отдать машине повторяющееся.");
+    pEl(dow,"В обратном порядке не работает.");
+  }else if(v==="sys"){
+    pEl(dow,"Начинать с систематизации. Пока всё замкнуто на вас, любой инструмент упрётся в то же горлышко.");
+    pEl(dow,"Первым делом вынуть из вашей головы то, что там держится, и положить туда, где к этому есть доступ у команды.");
+  }else if(v==="auto"){
+    pEl(dow,"Начинать с автоматизации. У вас есть на что её ставить.");
+    pEl(dow,"Берём процесс, который повторяется чаще других, и снимаем с людей ручную часть.");
+  }else{
+    pEl(dow,"Заполните бланк и посмотрите на список. Дальше станет видно, с чего начинать.");
+  }
+
+  var seg=segment();
+
+  document.getElementById("bl-sub").textContent=branch+" · "+size+" · заполняет "+
+    (A.q4==="owner"?"владелец":A.q4==="ceo"?"директор":A.q4==="head"?"руководитель отдела":"сотрудник");
+
+  var u=utm();
+  var spent=A.q6.indexOf("none")>-1?"ничего не покупали"
+           :A.q6.map(function(x){var o=opt("q6",x);return o?o.n:"";}).filter(Boolean).join(" + ")||"не уточнил";
+  var turn=A.q8==="skip"?"не указал":(opt("q8",A.q8)?opt("q8",A.q8).t:"");
+  var vName=v==="sys"?"систематизация":v==="auto"?"автоматизация":
+            v==="both-sys"?"систематизация, потом автоматизация":"не определено";
+  var msg="Прошёл разбор на сайте. Хочу встретиться.\n"
+    +branch+", "+size+". "+(A.q4==="owner"?"Владелец":A.q4==="ceo"?"Директор":A.q4==="head"?"Руководитель отдела":"Сотрудник")+".\n"
+    +"Болит: "+(pl.length?pl.join(", "):"не выбрал")+".\n"
+    +(A.q4==="owner"?"Без меня: ":"Без владельца: ")+(opt("q3",A.q3)?opt("q3",A.q3).n:"")+".\n"
+    +"Тратили на: "+spent+", "+(opt("q7",A.q7)?opt("q7",A.q7).n:"")+" ₸.\n"
+    +"Оборот: "+turn+".\n"
+    +"Вердикт: "+vName+". ["+seg+(u.content?"-"+u.content:"")+"]";
+  Array.prototype.forEach.call(document.querySelectorAll(".js-wa"),function(b){
+    b.href="https://wa.me/"+owner.wa+"?text="+encodeURIComponent(msg);
+  });
+
+  track("QuizComplete",{segment:seg,verdict:v,role:A.q4,size:A.q5,turnover:A.q8,owner:owner.id});
+}
+
+/* ================= потенциал ================= */
+var ro=document.getElementById("readout"), shown=false;
+function potentialOn(){ ro.classList.add("is-potential");
+  if(!shown){shown=true;track("PotentialShown",{});}
+  document.getElementById("r-gohint").textContent="Зелёным показан потенциал по вашей же шкале, не обещание"; }
+function potentialOff(){ ro.classList.remove("is-potential");
+  document.getElementById("r-gohint").textContent="Наведите на кнопку, покажем куда это может вырасти"; }
+var waAll=document.querySelectorAll(".js-wa");
+Array.prototype.forEach.call(waAll,function(b){
+  b.addEventListener("mouseenter",potentialOn);
+  b.addEventListener("mouseleave",potentialOff);
+  b.addEventListener("focus",potentialOn);
+  b.addEventListener("blur",potentialOff);
+  b.addEventListener("click",function(){
+    track("MeetingClick",{segment:segment(),verdict:verdict(),owner:owner.id});
+  });
+});
+// на тач-устройствах ховера нет — показываем по тапу на диаграмму
+document.getElementById("legend").addEventListener("click",function(){
+  ro.classList.contains("is-potential")?potentialOff():potentialOn();
+});
+
+/* ================= печать ================= */
+function printAs(mode){
+  document.body.classList.add(mode);
+  window.print();
+  setTimeout(function(){document.body.classList.remove(mode);},600);
+}
+
+/* ================= обработчики ================= */
+document.getElementById("go").addEventListener("click",function(){track("QuizStart",{});next();});
+Array.prototype.forEach.call(document.querySelectorAll("[data-back]"),function(b){
+  b.addEventListener("click",function(){show(STEPS.indexOf(b.getAttribute("data-back")));});
+});
+document.getElementById("r-blank").addEventListener("click",function(){track("BlankDownload",{});printAs("pr-blank");});
+document.getElementById("r-pdf").addEventListener("click",function(){track("QuizPDF",{});printAs("pr-diag");});
+document.getElementById("snd").addEventListener("click",function(){
+  sndOn=!sndOn;
+  this.setAttribute("aria-pressed", sndOn?"true":"false");
+  this.textContent = sndOn ? "Звук включён" : "Звук выключен";
+  if(sndOn) click();
+  track("TickSound",{on:sndOn});
+});
+document.getElementById("r-again").addEventListener("click",function(){
+  try{sessionStorage.removeItem("nwo_quiz3");}catch(e){}
+  location.href=location.pathname+location.search;
+});
+
+/* ================= старт ================= */
+if(restore()){
+  Object.keys(Q).forEach(function(key){
+    var box=document.getElementById("o-"+key);
+    Q[key].forEach(function(o,i){
+      var on=MULTI[key]?has(key,o.v):A[key]===o.v;
+      if(on&&box.children[i]) box.children[i].classList.add("sel");
+    });
+    if(MULTI[key]) document.getElementById("n-"+key).disabled=A[key].length===0;
+  });
+  if(cur===STEPS.length-1) render();
+  show(cur);
+}else show(0);
+track("QuizView",utm());
+})();
+</script>
+</body>
+</html>

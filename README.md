@@ -28,3 +28,32 @@ python3 build.py site.html dist --no-intro
 ```
 
 Кладёт `dist/index.html` + `dist/assets/*` (видео, музыка, фото вынесены и грузятся лениво).
+
+## Публикация квиза
+
+Квиз — единственное, что уходит на публичный домен, поэтому он лежит отдельно:
+
+```
+public/index.html   ← квиз, self-contained, без сборки
+```
+
+Каталог `public/` и есть то, что публикуется. `site.html` (КП) в него не попадает
+намеренно: на рекламный домен КП выкладывать не нужно.
+
+**Хостинг: Cloudflare Pages** (бесплатно, без лимита трафика, коммерческое
+использование разрешено — в отличие от Vercel Hobby и GitHub Pages).
+
+Настройки проекта в Cloudflare Pages:
+
+| Поле | Значение |
+|---|---|
+| Framework preset | None |
+| Build command | *(пусто)* |
+| Build output directory | `public` |
+| Production branch | `main` |
+
+**Домен:** `razbor.nwo-ai.com` — поддомен. Корень `nwo-ai.com` и запись MX
+(почта Google Workspace) не трогаются: там живёт основной сайт на Squarespace
+и рабочая почта. Подключение — одна запись CNAME в DNS Squarespace.
+
+Деплой автоматический: push в `main` → Cloudflare пересобирает.

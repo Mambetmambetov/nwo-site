@@ -6,3 +6,9 @@ pages_build_output_dir = "public"
 [[kv_namespaces]]
 binding = "OWNER"
 id = "8110ef07e5de45088aa46dcf1a412b54"
+
+# Ответы на квиз: одна строка на человека, обновляется по мере прохождения.
+[[d1_databases]]
+binding = "DB"
+database_name = "nwo-razbor-db"
+database_id = "b5293f00-7c11-4779-bed1-5437e99bbfaf"

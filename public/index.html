@@ -627,6 +627,33 @@ function track(n,p){try{
   window.dataLayer.push(Object.assign({event:n},p||{}));
   if(typeof window.fbq==="function") window.fbq("trackCustom",n,p||{});
 }catch(e){}}
+/* Собственный сбор ответов: dataLayer и Пиксель показывают воронку рекламному
+   кабинету, а эта отправка складывает сами ответы в базу, чтобы их можно было
+   читать и выгружать в Excel. Одно другого не заменяет.
+   sid живёт в sessionStorage: один визит — одна строка, перезагрузка её не удваивает. */
+var SID=(function(){
+  var v=null;
+  try{ v=sessionStorage.getItem("nwo_sid"); }catch(e){}
+  if(!v||!/^[a-z0-9]{8,40}$/.test(v)){
+    v=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,24);
+    try{ sessionStorage.setItem("nwo_sid",v); }catch(e){}
+  }
+  return v;
+})();
+
+function hit(kind,extra){
+  try{
+    var u=utm(), b={sid:SID,kind:kind,utm_source:u.source,utm_medium:u.medium,
+                    utm_campaign:u.campaign,utm_content:u.content};
+    if(extra) for(var k in extra) b[k]=extra[k];
+    var body=JSON.stringify(b);
+    // sendBeacon переживает уход со страницы: клик по WhatsApp уводит человека сразу
+    if(navigator.sendBeacon) navigator.sendBeacon("/api/track",new Blob([body],{type:"application/json"}));
+    else fetch("/api/track",{method:"POST",body:body,keepalive:true,
+                             headers:{"content-type":"application/json"}});
+  }catch(e){}
+}
+
 function utm(){var p=new URLSearchParams(location.search);return{
   source:p.get("utm_source")||"",medium:p.get("utm_medium")||"",
   campaign:p.get("utm_campaign")||"",content:p.get("utm_content")||""};}
@@ -709,7 +736,7 @@ function next(){
   if(cur>=STEPS.length-1) return;
   if(cur===STEPS.length-2) render();
   show(cur+1);
-  if(cur>0&&cur<STEPS.length-1) track("QuizStep",{step:cur});
+  if(cur>0&&cur<STEPS.length-1){ track("QuizStep",{step:cur}); hit("step",{step:cur}); }
 }
 
 /* ================= варианты ================= */
@@ -1016,6 +1043,17 @@ function render(){
     +"Вердикт: "+vName+". ["+seg+(u.content?"-"+u.content:"")+"]";
   waMsg=msg; linkWa();
 
+  hit("complete",{
+    owner:owner.id, segment:seg, verdict:vName, branch:branch, size:size, turnover:turn,
+    role:(A.q4==="owner"?"Владелец":A.q4==="ceo"?"Директор":
+          A.q4==="head"?"Руководитель отдела":"Сотрудник"),
+    pains:(pl.length?pl.join(", "):"не выбрал"),
+    without_you:(opt("q3",A.q3)?opt("q3",A.q3).n:""),
+    // ₸ дописывать нельзя вслепую: у варианта «не тратили» получалось «не тратили ₸»
+    spent:spent, budget:(A.q7&&A.q7!=="0"&&opt("q7",A.q7)?opt("q7",A.q7).n+" ₸"
+                         :(opt("q7",A.q7)?opt("q7",A.q7).n:""))
+  });
+
   track("QuizComplete",{segment:seg,verdict:v,role:A.q4,size:A.q5,turnover:A.q8,owner:owner.id});
 }
 
@@ -1034,6 +1072,7 @@ Array.prototype.forEach.call(waAll,function(b){
   b.addEventListener("blur",potentialOff);
   b.addEventListener("click",function(){
     track("MeetingClick",{segment:segment(),verdict:verdict(),owner:owner.id});
+    hit("click",{owner:owner.id});
   });
 });
 // на тач-устройствах ховера нет — показываем по тапу на диаграмму
@@ -1049,7 +1088,8 @@ function printAs(mode){
 }
 
 /* ================= обработчики ================= */
-document.getElementById("go").addEventListener("click",function(){track("QuizStart",{});next();});
+document.getElementById("go").addEventListener("click",function(){
+  track("QuizStart",{}); hit("start"); next();});
 Array.prototype.forEach.call(document.querySelectorAll("[data-back]"),function(b){
   b.addEventListener("click",function(){show(STEPS.indexOf(b.getAttribute("data-back")));});
 });
@@ -1080,7 +1120,7 @@ if(restore()){
   if(cur===STEPS.length-1) render();
   show(cur);
 }else show(0);
-track("QuizView",utm());
+track("QuizView",utm()); hit("view");
 })();
 </script>
 </body>

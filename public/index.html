@@ -527,24 +527,47 @@ var SVGNS = "http://www.w3.org/2000/svg";
    разбором, кнопка во «Следующем шаге»). Тянись номер заново при каждом нажатии —
    один лид написал бы двум разным фаундерам, и оба вели бы его параллельно.
    Плюс вернувшийся через день попадает к тому, кто уже знает его контекст.
-   ⚠️ Это равные шансы, а не поровну. Строгой очереди «Ади → Ануар → Рауан» тут
-   быть не может: страница статическая, браузер лида не знает, кому ушёл предыдущий.
-   На первых десятках заявок перекос в одного из троих — нормальное поведение,
-   выравнивается на объёме. Нужна ровная очередь — нужен сервер или ссылка-роутер. */
+   Очередь строгая и живёт на сервере: functions/api/owner.js крутит счётчик в KV.
+   Случайный выбор ниже остался запасным вариантом на случай, когда очередь недоступна —
+   лид важнее справедливости, потерять его нельзя. */
 var TEAM = [
   {id:"adi",   name:"Ади",   wa:"77029806724"},
   {id:"anuar", name:"Ануар", wa:"77012771517"},
   {id:"rauan", name:"Рауан", wa:"77781077456"}
 ];
 var OWNER_KEY = "nwo_owner";
+var ownerFixed = false;             // номер уже закреплён за человеком, очередь не трогаем
 var owner = (function(){
   var saved=null;
   try{ saved=localStorage.getItem(OWNER_KEY); }catch(e){}
-  for(var i=0;i<TEAM.length;i++) if(TEAM[i].id===saved) return TEAM[i];
-  var pick=TEAM[Math.floor(Math.random()*TEAM.length)];
-  try{ localStorage.setItem(OWNER_KEY,pick.id); }catch(e){}   // приватный режим — просто не запомнит
-  return pick;
-})();
+  for(var i=0;i<TEAM.length;i++) if(TEAM[i].id===saved){ ownerFixed=true; return TEAM[i]; }
+  return TEAM[Math.floor(Math.random()*TEAM.length)];   // запасной; в хранилище пока не пишем,
+})();                                                   // иначе очередь никогда не спросится
+
+var waMsg="";
+function linkWa(){
+  if(!waMsg) return;
+  Array.prototype.forEach.call(document.querySelectorAll(".js-wa"),function(b){
+    b.href="https://wa.me/"+owner.wa+"?text="+encodeURIComponent(waMsg);
+  });
+}
+
+/* Номер берётся из очереди на входе в ПОСЛЕДНИЙ вопрос. Раньше нельзя: слот съедали бы те,
+   кто бросил разбор на середине. Позже нельзя: ответ должен успеть прийти до того, как
+   человек увидит кнопку, иначе он нажмёт на запасной случайный номер. */
+function ensureOwner(){
+  if(ownerFixed) return; ownerFixed=true;
+  fetch("/api/owner",{cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(o){
+      if(o&&o.id) for(var i=0;i<TEAM.length;i++) if(TEAM[i].id===o.id) owner=TEAM[i];
+    })
+    .catch(function(){})                    // очередь недоступна — остаёмся на случайном
+    .then(function(){
+      try{ localStorage.setItem(OWNER_KEY,owner.id); }catch(e){}
+      linkWa();
+    });
+}
 
 /* ================= данные ================= */
 var Q = {
@@ -676,6 +699,7 @@ function show(i){
     if(el) el.classList.toggle("on",k===i);
   }
   dial(i);
+  if(i>=STEPS.length-2) ensureOwner();     // последний вопрос или сразу результат при возврате
   document.body.classList.toggle("at-result", i===STEPS.length-1);
   if(i===STEPS.length-1) startTicking();
   window.scrollTo(0,0);
@@ -990,9 +1014,7 @@ function render(){
     +"Тратили на: "+spent+", "+(opt("q7",A.q7)?opt("q7",A.q7).n:"")+" ₸.\n"
     +"Оборот: "+turn+".\n"
     +"Вердикт: "+vName+". ["+seg+(u.content?"-"+u.content:"")+"]";
-  Array.prototype.forEach.call(document.querySelectorAll(".js-wa"),function(b){
-    b.href="https://wa.me/"+owner.wa+"?text="+encodeURIComponent(msg);
-  });
+  waMsg=msg; linkWa();
 
   track("QuizComplete",{segment:seg,verdict:v,role:A.q4,size:A.q5,turnover:A.q8,owner:owner.id});
 }

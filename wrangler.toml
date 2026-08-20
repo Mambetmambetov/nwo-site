@@ -1,0 +1,8 @@
+name = "nwo-razbor"
+compatibility_date = "2026-08-20"
+pages_build_output_dir = "public"
+
+# Счётчик очереди между фаундерами. Читается и пишется только functions/api/owner.js.
+[[kv_namespaces]]
+binding = "OWNER"
+id = "8110ef07e5de45088aa46dcf1a412b54"

@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Разбор компании · NWO</title>
-<meta name="description" content="Восемь вопросов. Покажем, что в вашей компании надо систематизировать, а что автоматизировать. И дадим бланк, чтобы прописать задачи точно.">
+<meta name="description" content="Восемь вопросов. Покажем, что в вашей компании надо систематизировать, а что автоматизировать, и позовём на бесплатную встречу.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Что в вашей компании систематизировать, а что автоматизировать">
-<meta property="og:description" content="Восемь вопросов, полторы минуты. Разбор ситуации плюс бланк с двадцатью точечными вопросами.">
+<meta property="og:description" content="Восемь вопросов, полторы минуты. Разбор ситуации и бесплатная встреча по вашей задаче.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF4D00'/%3E%3Ctext x='16' y='22' font-family='Arial Black,sans-serif' font-size='15' font-weight='900' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 <style>
 /* ============================================================
@@ -113,13 +113,13 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
          padding:40px 38px 42px;margin-bottom:14px}
 .readout .eyebrow{color:#6E6E68;margin-bottom:30px;letter-spacing:.2em;font-weight:700}
 
-.is-potential .snd{margin-top:2px}
-.timer{margin-top:24px;padding-top:18px;border-top:1px solid #2A2A28}
 .t-mark{stroke:var(--needle);stroke-width:2.5}
-.snd{background:none;border:1px solid #33332F;border-radius:2px;color:#7C7C75;display:inline-block;
+/* Тумблер тиканья стоит на светлой карточке встречи, а не на тёмной панели —
+   отсюда светлая рамка вместо #33332F. */
+.snd{background:none;border:1px solid var(--field-2);border-radius:2px;color:var(--ink-2);
      font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;
-     padding:6px 10px;margin-top:10px;cursor:pointer;transition:.15s}
-.snd:hover{border-color:#55554F;color:#B6B6AE}
+     padding:6px 10px;cursor:pointer;transition:.15s;flex:0 0 auto}
+.snd:hover{border-color:var(--ink-2);color:var(--ink)}
 .snd[aria-pressed="true"]{border-color:var(--needle);color:var(--needle)}
 /* отсчёт стоит на белом поле, как и номера шагов.
    Цвет один на все слоты, иерархию держит прозрачность: переключать цвет классом нельзя —
@@ -127,8 +127,6 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
 .cd-n{font-weight:200;letter-spacing:.01em;fill:var(--ink);
       font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 .is-over .cd-n{fill:var(--ghost)}
-.hold{font-size:14px;color:#8B8B84;line-height:1.45}
-.hold b{color:var(--panel-tx);font-weight:700}
 
 
 .legend{width:100%;margin-top:26px;border-top:1px solid #2A2A28}
@@ -161,7 +159,6 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
 .gobtn:hover{filter:brightness(1.07)}
 .gobtn:active{transform:translateY(1px)}
 .gobtn svg{flex:0 0 21px}
-.gohint{text-align:center;font-size:13px;color:#7C7C75;margin-top:12px}
 
 /* ---------- карточки ---------- */
 .card{border:1px solid var(--field-2);border-radius:2px;padding:22px;margin-bottom:12px}
@@ -192,6 +189,9 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
    Рубрика «следующий шаг» намеренно остаётся серой: зелёного тут уже трое —
    рамка, метка и кнопка, четвёртый превратил бы акцент в пестроту. */
 .card-meet{border-color:var(--signal);border-width:1.5px;position:relative;padding-top:26px}
+/* Карточка встречи открывает экран результата, а метка висит на её границе.
+   Без этого отступа на мобиле она упирается в липкую шкалу с отсчётом. */
+#s-result .card-meet{margin-top:16px}
 .tag-go{background:var(--signal);color:#08130B}
 .meet-facts{display:flex;margin:16px 0 18px;
             border-top:1px solid var(--field-2);border-bottom:1px solid var(--field-2)}
@@ -204,6 +204,13 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
            color:var(--ink-2);margin-top:18px}
 .meet-hold b{color:var(--ink);font-weight:800}
 .gobtn.on-light{margin-top:20px}
+/* Строка под кнопкой: сообщает, что разбор никуда не делся, и держит тумблер звука.
+   Ссылок и вторых кнопок тут нет — действие на экране одно. */
+.meet-after{display:flex;align-items:center;justify-content:space-between;gap:14px;
+            margin-top:14px;flex-wrap:wrap}
+.scroll-note{font-size:13px;color:var(--ink-2)}
+.gift-note{border-top:1px solid var(--field-2);margin-top:14px;padding-top:12px;
+           font-size:15px;color:var(--ink-2)}
 .foot{font-size:12px;color:var(--ink-2);margin-top:26px;line-height:1.5;text-align:center}
 
 /* ---------- бланк ---------- */
@@ -256,15 +263,12 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
 }
 @media print{
   @page{margin:14mm}
-  .rail,.act,.back,.gobtn,.gohint,.foot,.chart-note,.meet-hold{display:none!important}
+  .rail,.act,.back,.gobtn,.foot,.chart-note,.meet-hold,.snd{display:none!important}
   body{background:#fff;font-size:12pt}
   .shell{max-width:none;padding:0}
   .stage{display:block}
   body.pr-blank .step{display:none!important}
   body.pr-blank #blank{display:block!important}
-  body.pr-diag .step{display:none!important}
-  body.pr-diag #s-result{display:block!important}
-  body.pr-diag #blank{display:none!important}
   .readout{background:#fff;color:#000;border:1.5px solid #000;padding:18px}
   .readout .eyebrow,.readout p.soft{color:#444}
   .diag-h{color:#000}
@@ -306,7 +310,7 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
     <ul class="promise">
       <li><em>01</em>Где компания держится на вас, а где на ручном труде</li>
       <li><em>02</em>Порядок действий: что первым, что подождёт</li>
-      <li><em>03</em>Бланк на двадцать вопросов, чтобы прописать задачи точно</li>
+      <li><em>03</em>Бланк на двадцать вопросов — пришлём в WhatsApp</li>
     </ul>
     <button class="act" id="go">Начать разбор</button>
     <p class="foot">Для собственников и руководителей. Ведём каждую компанию отдельно,
@@ -377,8 +381,40 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
     <button class="back" data-back="s-q7">Назад</button>
   </section>
 
-  <!-- ================= ПОКАЗАНИЕ ================= -->
+  <!-- ================= РЕЗУЛЬТАТ ================= -->
+  <!-- Порядок блоков: сначала оффер и кнопка, потом разбор.
+       Человек дошёл до конца и максимально тёплый именно в эту секунду —
+       предложение встречи стоит до диагноза, а не под ним.
+       Призыв к действию на странице один: WhatsApp. Кнопок «в PDF» и «пройти заново»
+       здесь нет намеренно — они уводили от единственного нужного действия. -->
   <section class="step" id="s-result">
+
+    <div class="card card-meet">
+      <div class="tag tag-go">Бесплатная встреча</div>
+      <h3>Разбор готов · следующий шаг</h3>
+      <h2>Проверьте Claude Code на своей задаче</h2>
+      <div class="meet-facts">
+        <div class="fr"><b>0 ₸</b><span>стоимость встречи</span></div>
+        <div><b>1 час</b><span>у вас в офисе или у нас</span></div>
+        <div><b>1 задача</b><span>всё, что нужно от вас</span></div>
+      </div>
+      <p>Возьмём одну реальную задачу из вашей работы, разберём её вместе и прямо
+      на встрече попробуем решить с помощью Claude Code.</p>
+      <p>Без презентаций и долгой теории. Вы увидите на своей задаче, что инструмент умеет,
+      сколько времени может сэкономить и где его можно применять в вашей работе.</p>
+      <p class="meet-hold" id="meetHold">Успейте занять: слот держим ещё
+      <b id="meetLeft">10:00</b>. Потом время придётся подбирать заново.</p>
+      <a class="gobtn on-light js-wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.5-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.3 5.3 4.6 2 .8 2.7.9 3.7.8.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.3-1.3-2.9-1.3-4.5C3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20.2 12 20.2z"/></svg>
+        Записаться на бесплатную встречу
+      </a>
+      <div class="meet-after">
+        <span class="scroll-note">Ниже — ваш разбор по восьми ответам</span>
+        <button class="snd" id="snd" type="button" aria-pressed="false"
+                title="Тиканье">Звук выключен</button>
+      </div>
+    </div>
+
     <div class="readout" id="readout">
       <div class="eyebrow">Показание прибора</div>
 
@@ -388,19 +424,6 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
       <div id="r-mean"></div>
       <div class="diag-h">Что делать</div>
       <div id="r-do"></div>
-
-      <div class="timer">
-        <p class="hold" id="hold">Держим слот <b>60 минут</b>. Отсчёт слева.
-        Напишите, и время закреплено за вами.</p>
-        <button class="snd" id="snd" type="button" aria-pressed="false"
-                title="Тиканье">Звук выключен</button>
-      </div>
-
-      <a class="gobtn js-wa" href="#" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.5-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.3 5.3 4.6 2 .8 2.7.9 3.7.8.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.3-1.3-2.9-1.3-4.5C3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20.2 12 20.2z"/></svg>
-        Записаться на бесплатную встречу
-      </a>
-      <p class="gohint" id="r-gohint">Наведите на кнопку, покажем куда это может вырасти</p>
 
       <div class="legend" id="legend"></div>
       <p class="chart-note">Шкала 0–10 собрана из ваших ответов. Это самооценка,
@@ -426,32 +449,14 @@ h2{font-size:clamp(22px,4.4vw,32px);line-height:1.1;letter-spacing:-.028em;
       Через три дня по каждому работал свой агент.</p>
       <p>Заполните, и задачи станут видны так, что с ними можно работать.
       Это уже половина разбора. Заполнять не обязательно. Хотите, приходите просто с задачей.</p>
-      <button class="act" id="r-blank">Скачать бланк в PDF</button>
+      <p class="gift-note">Пришлём бланк в WhatsApp, когда договоримся о встрече.</p>
     </div>
 
-    <div class="card card-meet">
-      <div class="tag tag-go">Бесплатная встреча</div>
-      <h3>Следующий шаг</h3>
-      <h2>Проверьте Claude Code на своей задаче</h2>
-      <div class="meet-facts">
-        <div class="fr"><b>0 ₸</b><span>стоимость встречи</span></div>
-        <div><b>1 час</b><span>у вас в офисе или у нас</span></div>
-        <div><b>1 задача</b><span>всё, что нужно от вас</span></div>
-      </div>
-      <p>Возьмём одну реальную задачу из вашей работы, разберём её вместе и прямо
-      на встрече попробуем решить с помощью Claude Code.</p>
-      <p>Без презентаций и долгой теории. Вы увидите на своей задаче, что инструмент умеет,
-      сколько времени может сэкономить и где его можно применять в вашей работе.</p>
-      <p class="meet-hold" id="meetHold">Успейте занять: слот держим ещё
-      <b id="meetLeft">60:00</b>. Потом время придётся подбирать заново.</p>
-      <a class="gobtn on-light js-wa" href="#" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.5-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.3 5.3 4.6 2 .8 2.7.9 3.7.8.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.3-1.3-2.9-1.3-4.5C3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20.2 12 20.2z"/></svg>
-        Записаться на бесплатную встречу
-      </a>
-    </div>
+    <a class="gobtn on-light js-wa" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.5-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.3 5.3 4.6 2 .8 2.7.9 3.7.8.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.3-1.3-2.9-1.3-4.5C3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20.2 12 20.2z"/></svg>
+      Записаться на бесплатную встречу
+    </a>
 
-    <button class="act quiet" id="r-pdf">Сохранить разбор в PDF</button>
-    <button class="act quiet" id="r-again" style="margin-top:8px">Пройти заново</button>
     <p class="foot">NWO · Алматы · обучение команд Claude Code,
     систематизация и автоматизация процессов</p>
   </section>
@@ -854,7 +859,9 @@ function drawPetals(){                       // теперь это список
 }
 
 /* ================= обратный отсчёт в шкале ================= */
-var HOLD_MS = 60*60*1000, HOLD_KEY = "nwo_hold_at";
+/* Слот держим 10 минут: час — не дедлайн, а разрешение отложить.
+   Всё, что считает отсчёт, берёт длительность отсюда, магической 3600 больше нет. */
+var HOLD_MIN = 10, HOLD_SEC = HOLD_MIN*60, HOLD_MS = HOLD_SEC*1000, HOLD_KEY = "nwo_hold_at";
 
 // ролик отсчёта: круг за левым краем, слоты переиспользуются за кадром,
 // поэтому подмена цифр никогда не видна и вращение непрерывно
@@ -877,14 +884,14 @@ function buildTimer(){
   m.setAttribute("y1",CY);      m.setAttribute("y2",CY);
 }
 
-function fmt(t){ if(t<0||t>3600) return "";
+function fmt(t){ if(t<0||t>HOLD_SEC) return "";
   var m=Math.floor(t/60), s2=t%60;
   return (m<10?"0":"")+m+":"+(s2<10?"0":"")+s2; }
 
 // метки сдвигаются ровно на стыке секунды, когда кольцо возвращается на слот назад:
 // значение и положение совпадают до и после, поэтому подмена не видна
 function relabel(k){
-  var cur=3600-k;
+  var cur=HOLD_SEC-k;
   for(var i=0;i<NSLOT;i++){
     document.getElementById("cn"+i).textContent = fmt(cur + (CSLOT-i));
   }
@@ -913,7 +920,7 @@ function frame(){
   if(k!==lastK){
     relabel(k); lastK=k; if(lastK!==null) click();
     var ml=document.getElementById("meetLeft");   // зеркало отсчёта в карточке встречи
-    if(ml) ml.textContent=fmt(3600-k);            // отдельных часов нет — врать нечему
+    if(ml) ml.textContent=fmt(HOLD_SEC-k);        // одна и та же цифра в шкале и в карточке
   }
   var pos=ease(f);                                    // 0..1 — ровно один слот за секунду
   var ring=document.getElementById("tring");
@@ -928,9 +935,7 @@ function frame(){
     el.style.opacity=(1/(1+d*d*1.5+d*0.6)).toFixed(3);
   }
   if(left<=0){
-    var hold=document.getElementById("hold");
     document.body.classList.add("is-over");
-    if(hold) hold.innerHTML="Слот отпустили. Напишите, подберём другое время.";
     var mh=document.getElementById("meetHold");
     if(mh) mh.innerHTML="Слот отпустили. Напишите, подберём другое время. "+
                         "Встреча всё так же <b>бесплатная</b>.";
@@ -1003,7 +1008,7 @@ function render(){
     pEl(mean,"Но люди тратят рабочие часы на то, что машина делает без них.");
   }else{
     pEl(mean,"Острой боли по ответам не видно.");
-    pEl(mean,"Либо у вас правда порядок, либо проблемы ещё не названы вслух. Бланк ниже отвечает на это за полчаса.");
+    pEl(mean,"Либо у вас правда порядок, либо проблемы ещё не названы вслух. Бланк из двадцати вопросов отвечает на это за полчаса.");
   }
   if(A.q7&&A.q7!=="0"){
     pEl(mean,"На подрядчиков и инструменты ушло "+(opt("q7",A.q7)?opt("q7",A.q7).n:"")+" ₸, и вопрос всё ещё открыт.",true);
@@ -1020,7 +1025,7 @@ function render(){
     pEl(dow,"Начинать с автоматизации. У вас есть на что её ставить.");
     pEl(dow,"Берём процесс, который повторяется чаще других, и снимаем с людей ручную часть.");
   }else{
-    pEl(dow,"Заполните бланк и посмотрите на список. Дальше станет видно, с чего начинать.");
+    pEl(dow,"Начните с бланка на двадцать вопросов: пришлём его в WhatsApp. Ответы дают список задач, и станет видно, с чего начинать.");
   }
 
   var seg=segment();
@@ -1060,10 +1065,8 @@ function render(){
 /* ================= потенциал ================= */
 var ro=document.getElementById("readout"), shown=false;
 function potentialOn(){ ro.classList.add("is-potential");
-  if(!shown){shown=true;track("PotentialShown",{});}
-  document.getElementById("r-gohint").textContent="Зелёным показан потенциал по вашей же шкале, не обещание"; }
-function potentialOff(){ ro.classList.remove("is-potential");
-  document.getElementById("r-gohint").textContent="Наведите на кнопку, покажем куда это может вырасти"; }
+  if(!shown){shown=true;track("PotentialShown",{});} }
+function potentialOff(){ ro.classList.remove("is-potential"); }
 var waAll=document.querySelectorAll(".js-wa");
 Array.prototype.forEach.call(waAll,function(b){
   b.addEventListener("mouseenter",potentialOn);
@@ -1093,18 +1096,15 @@ document.getElementById("go").addEventListener("click",function(){
 Array.prototype.forEach.call(document.querySelectorAll("[data-back]"),function(b){
   b.addEventListener("click",function(){show(STEPS.indexOf(b.getAttribute("data-back")));});
 });
-document.getElementById("r-blank").addEventListener("click",function(){track("BlankDownload",{});printAs("pr-blank");});
-document.getElementById("r-pdf").addEventListener("click",function(){track("QuizPDF",{});printAs("pr-diag");});
+/* Бланк со страницы убран: единственное действие для человека — WhatsApp.
+   Сами печатаем его по служебной ссылке ?blank=1 и отправляем в переписке. */
+if(/[?&]blank=1/.test(location.search)) setTimeout(function(){printAs("pr-blank");},400);
 document.getElementById("snd").addEventListener("click",function(){
   sndOn=!sndOn;
   this.setAttribute("aria-pressed", sndOn?"true":"false");
   this.textContent = sndOn ? "Звук включён" : "Звук выключен";
   if(sndOn) click();
   track("TickSound",{on:sndOn});
-});
-document.getElementById("r-again").addEventListener("click",function(){
-  try{sessionStorage.removeItem("nwo_quiz3");}catch(e){}
-  location.href=location.pathname+location.search;
 });
 
 /* ================= старт ================= */

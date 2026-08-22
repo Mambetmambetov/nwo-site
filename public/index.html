@@ -653,10 +653,42 @@ function opt(k,v){for(var i=0;i<Q[k].length;i++) if(Q[k][i].v===v) return Q[k][i
 function has(k,v){return A[k].indexOf(v)>-1;}
 
 /* ================= трекинг ================= */
+/* ================= Пиксель Meta =================
+   Единственный внешний скрипт на странице, и он тут вынужденно: без пикселя
+   рекламный кабинет видит только клики по объявлению и не знает, кто дошёл
+   до разбора и кто написал в WhatsApp. Оптимизировать на такие показатели нельзя.
+
+   ID лежит одной строкой. Пустая строка = пиксель не грузится вовсе, страница
+   работает как раньше: так её можно открывать и тестировать, не пачкая статистику.
+
+   Свои события переводим в стандартные события Meta:
+     QuizComplete  -> Lead     человек увидел разбор, профиль собран
+     MeetingClick  -> Contact  нажал WhatsApp, это целевое действие воронки
+   Остальное уходит как trackCustom: в кабинете видно шаги, но оптимизировать
+   на них нечего. */
+var PIXEL_ID = "";
+var PIXEL_STD = {QuizComplete:"Lead", MeetingClick:"Contact"};
+(function(){
+  if(!PIXEL_ID) return;
+  if(window.fbq) return;
+  var n=window.fbq=function(){ n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments); };
+  if(!window._fbq) window._fbq=n;
+  n.push=n; n.loaded=true; n.version="2.0"; n.queue=[];
+  var t=document.createElement("script"); t.async=true;
+  t.src="https://connect.facebook.net/en_US/fbevents.js";
+  var s0=document.getElementsByTagName("script")[0]; s0.parentNode.insertBefore(t,s0);
+  window.fbq("init",PIXEL_ID);
+  window.fbq("track","PageView");
+})();
+
 function track(n,p){try{
   window.dataLayer=window.dataLayer||[];
   window.dataLayer.push(Object.assign({event:n},p||{}));
-  if(typeof window.fbq==="function") window.fbq("trackCustom",n,p||{});
+  if(typeof window.fbq==="function"){
+    var std=PIXEL_STD[n];
+    if(std) window.fbq("track",std,p||{});
+    window.fbq("trackCustom",n,p||{});
+  }
 }catch(e){}}
 /* Собственный сбор ответов: dataLayer и Пиксель показывают воронку рекламному
    кабинету, а эта отправка складывает сами ответы в базу, чтобы их можно было

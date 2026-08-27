@@ -56,4 +56,7 @@ public/index.html   ← квиз, self-contained, без сборки
 (почта Google Workspace) не трогаются: там живёт основной сайт на Squarespace
 и рабочая почта. Подключение — одна запись CNAME в DNS Squarespace.
 
-Деплой автоматический: push в `main` → Cloudflare пересобирает.
+Деплой **ручной**: у проекта `nwo-razbor` нет Git-интеграции (проверено 27.08.2026:
+`wrangler pages project list` → Git Provider: No), push в `main` сайт не обновляет.
+Команда: `npx wrangler pages deploy public --project-name nwo-razbor --branch main`.
+Проект и KV/D1 живут в Cloudflare-аккаунте `rauan@nwo-ai.com` — его нужно перенести на Ади.
